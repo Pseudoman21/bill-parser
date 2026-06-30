@@ -94,12 +94,19 @@ export default function BillScanner() {
 
   const copyPaymentDetails = () => {
     if (!result) return
-    // Copy the GCash-relevant fields in fill order
-    const gcashKeys = ['soaType', 'accountNumber', 'accountName', 'invoiceNumber', 'billYear', 'billMonth', 'deliveryDate', 'billAmount']
-    const text = result.fields
-      .filter(f => gcashKeys.includes(f.key) && f.value)
-      .map(f => `${f.label}: ${f.value}`)
-      .join('\n')
+    let text: string
+    if (selectedBiller.id === 'freeform') {
+      text = result.fields
+        .filter(f => f.value)
+        .map(f => `${f.label}: ${f.value}`)
+        .join('\n')
+    } else {
+      const gcashKeys = ['soaType', 'accountNumber', 'accountName', 'invoiceNumber', 'billYear', 'billMonth', 'deliveryDate', 'billAmount']
+      text = result.fields
+        .filter(f => gcashKeys.includes(f.key) && f.value)
+        .map(f => `${f.label}: ${f.value}`)
+        .join('\n')
+    }
     navigator.clipboard.writeText(text).then(() => {
       setAllCopied(true)
       setTimeout(() => setAllCopied(false), 2000)
@@ -142,14 +149,12 @@ export default function BillScanner() {
                   d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              {apiKey && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-500 rounded-full border border-white" />}
             </button>
           </div>
         </div>
         <div className="max-w-lg mx-auto px-4 pb-2">
           <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full
             ${apiKey ? 'bg-purple-100 text-purple-700' : 'bg-amber-100 text-amber-700'}`}>
-            <span className="w-1.5 h-1.5 rounded-full bg-current" />
             {apiKey ? 'Nemotron Omni 30B (OpenRouter)' : 'No API key — tap ⚙ to add'}
           </span>
         </div>
@@ -160,7 +165,6 @@ export default function BillScanner() {
         {/* Biller badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium text-white"
           style={{ backgroundColor: selectedBiller.color }}>
-          <span className="w-2 h-2 rounded-full bg-white/70" />
           {selectedBiller.name}
         </div>
 
@@ -324,7 +328,6 @@ export default function BillScanner() {
                 <div>
                   <p className="text-sm font-semibold text-green-800">Key loaded from .env.local</p>
                   <p className="text-xs text-green-700 mt-0.5">No manual entry needed.</p>
-                  <p className="text-xs text-green-600 font-mono mt-1">{envKey.slice(0, 8)}{'•'.repeat(12)}</p>
                 </div>
               </div>
             ) : (
