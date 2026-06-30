@@ -83,6 +83,13 @@ function fromGemini(json: Record<string, string | null>): BillField[] {
   return FIELD_META.map(({ key, label, hint, static: staticVal }) => {
     let value: string | null = staticVal ?? json[key] ?? null
 
+    // Reformat "LAST, FIRST" → "First Last" (title case)
+    if (key === 'accountName' && value) {
+      const parts = value.split(',').map(s => s.trim())
+      const reordered = parts.length === 2 ? `${parts[1]} ${parts[0]}` : value
+      value = reordered.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+    }
+
     // Format bill amount with peso sign
     if ((key === 'billAmount' || key === 'amountAfterDue') && value) {
       value = `₱ ${value.replace(/^[₱PHP\s]+/i, '')}`
